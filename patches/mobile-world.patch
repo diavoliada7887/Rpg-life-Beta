@@ -1,0 +1,116 @@
+--- a/game/world.css
++++ b/game/world.css
+@@ -21,7 +21,11 @@
+ .w-pin>span{display:block;color:#ffefc9;background:#22231bea;border:1px solid #b79862;padding:3px 5px;border-radius:3px;font-size:clamp(9px,1.35vw,13px);line-height:1.05;font-weight:700}
+ .w-pin:hover,.w-pin:focus-visible,.w-pin[aria-pressed=true]{z-index:3}.w-pin:hover>span,.w-pin:focus-visible>span,.w-pin[aria-pressed=true]>span{background:#dfbd78;color:#201b11}
+ .w-site{border-radius:45%;background:#272c23cc;color:#f9dd91;font-size:18px;gap:0;min-width:32px;min-height:32px}
+-.w-site.w-fog{box-shadow:0 0 20px 11px #172227a6;background:#232c38dd;color:#e3e1da}
++/* Clouds mark unfamiliar places without dimming the atlas or covering its buttons. */
++.w-site.w-fog{width:44px;height:44px;min-width:44px;min-height:44px;background:transparent;color:#fff4d6;isolation:isolate;text-shadow:0 1px 3px #1a2828,0 1px 5px #1a2828;font-weight:800}
++.w-site.w-fog::before{content:"";position:absolute;z-index:-1;inset:30% -38%;border-radius:68% 32% 58% 42% / 52% 46% 54% 48%;transform:rotate(-13deg);background:radial-gradient(ellipse at 29% 56%,#e0e9df52,transparent 58%),radial-gradient(ellipse at 70% 41%,#edf0e84a,transparent 65%),radial-gradient(ellipse at 52% 52%,#294241b0,transparent 64%);pointer-events:none}
++.w-atlas [data-world-house]{z-index:2}
++.w-atlas .w-site:focus-visible,.w-atlas .w-site:hover{z-index:4}
+ .w-building>img{width:clamp(54px,12vw,155px);max-height:none}.w-building.w-built>span{font-size:clamp(9px,1.2vw,13px)}
+ .w-slot i{display:grid;place-items:center;width:34px;height:34px;font:700 20px system-ui;border:1px dashed #f3d288;border-radius:50%;background:#39351fda}
+ .w-side{padding:14px;border:1px solid #876744;background:linear-gradient(#3d392b,#29291f);min-height:185px;border-radius:3px}
+@@ -68,3 +72,28 @@
+ .w-keeper-token { background:transparent; }
+ .w-keeper-card { background:#302c23; color:#fff1cf; }
+ .w-keeper-card .w-keeper-line p { color:#f1e4ca; }
++
++.w-map-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:.45rem 0 0}
++.w-map-tools .w-zoom{margin:0;gap:6px}
++.w-map-expand,.w-map-close,.w-map-tools button{border:1px solid #a48a56;border-radius:6px;background:#423b28;color:#fbedcf;font-weight:700;min-height:44px;padding:4px 10px}
++.w-map-tools button[data-world-zoom]{min-width:44px}
++.w-map-hint{display:none;margin:.35rem 0 0;color:var(--faint);font-size:.77rem;text-align:center}
++.w-map-dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border:0;background:#222d28;color:#f7ecd5;overflow:hidden}
++.w-map-dialog[open]{display:flex;flex-direction:column;gap:7px}
++.w-map-dialog::backdrop{background:#121b17d9}
++.w-map-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
++.w-map-dialog h2{margin:0;font:1.25rem Georgia,serif}
++.w-map-dialog .w-scroll{flex:1;min-height:0;max-height:none}
++.w-map-dialog .w-canvas{min-width:min(100%,560px)}
++.w-map-dialog .w-map-expand{display:none}
++.w-map-dialog .w-map-tools{margin:0}
++@media(max-width:680px){
++  .w-visual>.w-scroll{margin-inline:-8px;max-height:68vh}
++  .w-visual .w-canvas{min-width:0}
++  .w-visual .w-atlas{width:calc(var(--zoom,100%) * 1.28)}
++  .w-visual .w-town{width:125%}
++  .w-map-hint{display:block}
++  .w-map-dialog[open] .w-canvas{width:max(100%,calc(max(460px,(100dvh - 152px)*1.5) * var(--zoom-scale,1)))}
++  .w-map-dialog .w-map-hint{margin:0}
++  .w-visual .w-building>span{font-size:10px}
++}
+--- a/game/world-ui.js
++++ b/game/world-ui.js
+@@ -87,7 +87,7 @@
+       return '<button class="w-pin w-site '+(visible?'w-known':'w-fog')+'" data-world-site="'+id+'" style="--x:'+v.map[0]+'%;--y:'+v.map[1]+'%" aria-label="'+(visible?v.title:'Неизведанная точка: '+v.hint)+'">'+(visited?'✦':visible?'◆':'?')+'<span>'+(visible?v.title:'Туман')+'</span></button>';
+     }).join('');
+     const bridge=built(w,'smithy'), trail=built(w,'cartography');
+-    return '<div class="w-scroll" aria-label="Прокручиваемая карта" tabindex="0"><div class="w-canvas w-atlas" style="--zoom:'+zoom+'%">'+photo('atlas','w-land')+
++    return '<div class="w-scroll" aria-label="Прокручиваемая карта" tabindex="0"><div class="w-canvas w-atlas" style="--zoom:'+zoom+'%;--zoom-scale:'+(zoom/100)+'">'+photo('atlas','w-land')+
+       '<svg class="w-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+       (bridge?'<path class="bridge" d="M32 46 Q42 58 51 51 T57 47"/>':'')+
+       (trail?'<path class="trail" d="M67 26 Q56 35 53 39 T57 47"/>':'')+'</svg>'+pins+sites+'</div></div>';
+@@ -174,6 +174,39 @@
+     const tool=Object.hasOwn(w.inventory,'workshop-tool')?'<article class="w-item"><span aria-hidden="true">⚿</span><h2>Латунная отмычка</h2><p>Собрана в мастерской. Открывает замок на заброшенном разъезде.</p></article>':'';
+     return '<div class="w-items">'+tool+Object.entries(C.sites).map(([id,p])=>'<article class="w-item">'+(w.sites.includes(id)&&['frost-garden','mist-isle'].includes(id)?photo(id==='frost-garden'?'frost-flower':'tide-compass','w-find-photo'):'<span aria-hidden="true">'+(w.sites.includes(id)?p.icon:'◈')+'</span>')+'<h2>'+p.artifact+'</h2><p>'+(w.sites.includes(id)?p.title+' · '+fmt(w.inventory[id].at.slice(0,10)):p.hint)+'</p><small>'+(w.sites.includes(id)?p.rarity:'Не найдено')+'</small></article>').join('')+'</div>';
+   }
++  function mapTools(){
++    return '<div class="w-map-tools"><button type="button" class="w-map-expand">На весь экран</button>'+
++      (section==='map'?'<div class="w-zoom"><button data-world-zoom="-25" aria-label="Уменьшить">−</button><output>'+zoom+'%</output><button data-world-zoom="25" aria-label="Увеличить">＋</button></div>':'')+
++      '</div><p class="w-map-hint">Листай карту влево и вправо</p>';
++  }
++  function bindExpandedMap(title){
++    const button=page().querySelector('.w-map-expand'),frame=button?.closest('.w-visual');
++    if(!frame)return;
++    const viewport=frame.querySelector('.w-scroll'),tools=frame.querySelector('.w-map-tools');
++    button.onclick=()=>{
++      const dialog=document.createElement('dialog'),place=document.createComment('map');
++      const oldLeft=viewport.scrollLeft, oldTop=viewport.scrollTop;
++      dialog.className='w-map-dialog';
++      dialog.setAttribute('aria-label',title);
++      dialog.innerHTML='<header><h2>'+esc(title)+'</h2><button type="button" class="w-map-close">Свернуть</button></header><p class="w-map-hint">Листай карту влево и вправо</p>';
++      viewport.before(place);
++      dialog.append(viewport,tools);
++      frame.append(dialog);
++      const close=dialog.querySelector('.w-map-close');
++      close.onclick=()=>dialog.close();
++      dialog.addEventListener('close',()=>{
++        if(!frame.isConnected)return;
++        place.replaceWith(viewport,tools);
++        dialog.remove();
++        viewport.scrollLeft=oldLeft;viewport.scrollTop=oldTop;
++        button.focus({preventScroll:true});
++      },{once:true});
++      dialog.showModal();
++      const pan=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
++      viewport.scrollLeft=oldLeft||Math.round(pan/2);viewport.scrollTop=oldTop;
++      close.focus();
++    };
++  }
+   function draw(){
+     const w=current();
+     if(!w){page().textContent='Версия мира не поддерживается.';return;}
+@@ -186,7 +219,8 @@
+       '<p class="w-status" role="status">'+esc(message)+'</p>'+
+       (section==='collection'?'<div class="w-nav"><button data-world-collection="artifacts">Артефакты</button><button data-world-collection="people">Обитатели</button></div>'+finds(w):
+        section==='journal'?'<ol class="w-log">'+(log||'<li>Мир ещё не менялся.</li>')+'</ol>':section==='projects'?projectsPage(w):section==='market'?market(w):
+-       '<div class="w-layout"><div class="w-visual">'+(section==='map'?globe(w)+'<div class="w-zoom"><button data-world-zoom="-25" aria-label="Уменьшить">−</button><output>'+zoom+'%</output><button data-world-zoom="25" aria-label="Увеличить">＋</button></div>':settlement(w))+'</div><aside class="w-side">'+sidebar(w)+'</aside></div>')+'</section>';
++       '<div class="w-layout"><div class="w-visual">'+(section==='map'?globe(w):settlement(w))+mapTools()+'</div><aside class="w-side">'+sidebar(w)+'</aside></div>')+'</section>';
++    bindExpandedMap(title);
+     RPGHelp.screen(section==='collection'?(collection==='people'?'people':'artifacts'):section,page());
+     bind();
+     page().querySelectorAll('[data-world-house]').forEach(button=>button.onclick=()=>{
+@@ -205,7 +239,9 @@
+     page().querySelectorAll('[data-world-collection]').forEach(button=>button.onclick=()=>{collection=button.dataset.worldCollection;draw();});
+     page().querySelectorAll('[data-world-zoom]').forEach(button=>button.onclick=()=>{
+       zoom=Math.min(175,Math.max(100,zoom+Number(button.dataset.worldZoom)));
+-      page().querySelector('.w-atlas').style.setProperty('--zoom',zoom+'%');
++      const atlas=page().querySelector('.w-atlas');
++      atlas.style.setProperty('--zoom',zoom+'%');
++      atlas.style.setProperty('--zoom-scale',String(zoom/100));
+       page().querySelector('.w-zoom output').textContent=zoom+'%';
+     });
+     page().querySelectorAll('[data-world-buy]').forEach(button=>button.onclick=()=>{
