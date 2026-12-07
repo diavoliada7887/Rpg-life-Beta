@@ -32,7 +32,10 @@ s=s.replace('</head>','<link rel="stylesheet" href="beta-guide.css"></head>')
 s=s.replace('<body>','<body><aside class="beta-strip"><span>Бета · без входа. Прогресс хранится в этом браузере.</span> <button type="button" data-beta-guide-open>Как тестировать</button><button type="button" data-beta-update hidden>Обновить бету</button></aside>')
 guide="""<dialog id="betaGuide" aria-labelledby="betaGuideTitle">
   <header><span>RPG LIFE · БЕТА</span><button type="button" class="beta-guide-x" data-beta-guide-close aria-label="Закрыть подсказку">×</button></header>
-  <h2 id="betaGuideTitle">Первый маршрут</h2>
+  <h2>Приветствую тебя, тестировщик мира!</h2>
+  <p>Весь игромир находится во вкладке <b>«Мир»</b>. Но прежде чем туда отправиться, заработай ресурсы: отметь во вкладке <b>«День»</b> практики, которые ты выполнил в течение дня.</p>
+  <p>Тут много интересного. Буду ждать твоего ответа!</p>
+  <h3 id="betaGuideTitle">Вот пример первого маршрута</h3>
   <p>Проверь, как обычное занятие превращается в постройку на карте.</p>
   <ol>
     <li><b>День → Обучение → Развитие навыка.</b> Отметь выполнение. За первую запись по стандартным настройкам получишь <strong>20 золота и 8 мнемокристаллов</strong>.</li>
@@ -55,7 +58,8 @@ cat >beta-guide.css <<'GUIDE_CSS'
 #betaGuide{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 26px);padding:clamp(14px,4vw,25px);overflow:auto;border:1px solid #7d693f;border-radius:20px;background:#fff9ef;color:#30223b;box-shadow:0 12px 50px #16121b80;font:400 .94rem/1.4 system-ui}
 #betaGuide::backdrop{background:#21162bb9}
 #betaGuide header{display:flex;align-items:center;justify-content:space-between;font-size:.73rem;font-weight:800;letter-spacing:.1em;color:#634d72}
-#betaGuide h2{margin:.05em 0 .35em;font:700 1.65rem Georgia,serif;color:#34213e}
+#betaGuide h2{margin:.05em 0 .35em;font:700 1.5rem Georgia,serif;color:#34213e}
+#betaGuide h3{margin:.85em 0 .25em;font:700 1.13rem Georgia,serif;color:#34213e}
 #betaGuide p{margin:.4em 0 .65em}
 #betaGuide ol{padding-left:1.55em;margin:.75em 0}
 #betaGuide li{margin:.5em 0;padding-left:.2em}
