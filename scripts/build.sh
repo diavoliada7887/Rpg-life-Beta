@@ -46,7 +46,7 @@ guide="""<dialog id="betaGuide" aria-labelledby="betaGuideTitle">
   <p class="beta-guide-note">Другие практики дают материалы своих Домов: например, тренировка даёт живокамень, а готовка — древесину. Если что-то неудобно, запиши, что нажал и что увидел.</p>
   <footer><button type="button" data-beta-guide-close>Позже</button><button type="button" class="beta-guide-start" data-beta-guide-day>Перейти в «День»</button></footer>
 </dialog><script src="beta-guide.js" defer></script>"""
-s=s.replace('</body>',guide+'</body>')
+s=s.replace('</body>',guide+'<script src="beta-demo.js" type="application/x-rpg-bootstrap" defer></script></body>')
 p.write_text(s)
 for f in ['cloud-session','cloud-save','daily-backup']:(Path('runtime')/(f+'.js')).unlink(missing_ok=True)
 p=Path('manifest.webmanifest');m=json.loads(p.read_text());m.update(id='./',start_url='./',scope='./',name='RPG Life · Бета',short_name='RPG Life Бета')
@@ -114,6 +114,36 @@ cat >beta-guide.js <<'GUIDE_JS'
   ready();
 })();
 GUIDE_JS
+cat >beta-demo.js <<'BETA_DEMO'
+(() => {
+  const marker='rpg-life-pages-beta-arena-examples-v1';
+  if(localStorage.getItem(marker))return;
+  const label=s=>String(s||'').trim().toLocaleLowerCase('ru-RU');
+  const flag=(id,title)=>({id,label:title,done:false});
+  const boss=(id,title,rank,notes)=>({
+    id:'beta-arena-'+id,run:1,title,rank,status:'active',rewardGold:0,rewardDiamonds:1,
+    victoryHistory:[],stages:[],microtasks:[],
+    final:notes.map((title,i)=>flag(id+'-'+i,title)),
+    note:'Пример для беты. Можно отметить шаги понарошку, чтобы проверить победу и сундук.'
+  });
+  const fixtures=[
+    boss('curtains','Постирать шторы','gray',['Постирать и развесить шторы']),
+    boss('kitchen','Доделать ремонт на кухне','purple',['Закрыть оставшиеся работы','Убрать после ремонта']),
+    boss('coursework','Написать курсовую','gold',['Собрать черновик','Проверить текст и оформление','Сдать курсовую'])
+  ];
+  const gnaw={id:'beta-arena-tray',title:'Помыть противень',done:false,createdAt:new Date().toISOString(),
+    rewardGold:3,note:'Маленькое дело для проверки награды.'};
+  const bosses=state.bosses||[],gryzliki=state.gryzliki||[];
+  const missing=(rows,item)=>!rows.some(x=>x.id===item.id||label(x.title)===label(item.title));
+  const add=fixtures.filter(item=>missing(bosses,item));
+  const addGnaw=missing(gryzliki,gnaw);
+  if(add.length||addGnaw){
+    writeRpgSnapshot({...state,bosses:[...bosses,...add],gryzliki:addGnaw?[...gryzliki,gnaw]:gryzliki});
+  }
+  localStorage.setItem(marker,'1');
+  if(add.length||addGnaw)render();
+})();
+BETA_DEMO
 mkdir -p scripts
 cp "$src/scripts/refresh-shell.cjs" scripts/
 node scripts/refresh-shell.cjs
@@ -121,3 +151,4 @@ rm -r scripts
 sed -i "s/rpg-life-/rpg-life-pages-beta-/g" sw.js
 touch .nojekyll
 if grep -R -i -E 'rpg-qa\.invalid|\.supabase\.co|cdn\.jsdelivr\.net/npm/@supabase|workers\.dev' --include='*.js' --include='*.html' .; then echo 'Cloud references remain'; exit 1; fi
+
