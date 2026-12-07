@@ -32,7 +32,7 @@ s=s.replace('</head>','<link rel="stylesheet" href="beta-guide.css"></head>')
 s=s.replace('<body>','<body><aside class="beta-strip"><span>Бета · без входа. Прогресс хранится в этом браузере.</span> <button type="button" data-beta-guide-open>Как тестировать</button><button type="button" data-beta-update hidden>Обновить бету</button></aside>')
 guide="""<dialog id="betaGuide" aria-labelledby="betaGuideTitle">
   <header><span>RPG LIFE · БЕТА</span><button type="button" class="beta-guide-x" data-beta-guide-close aria-label="Закрыть подсказку">×</button></header>
-  <h2>Приветствую тебя, тестировщик мира!</h2>
+  <div class="beta-guide-welcome"><h2>Приветствую тебя, тестировщик мира!</h2><img src="assets/rpg/buff-creatures/01-moss-hare.png" width="56" height="56" alt="" aria-hidden="true"></div>
   <p>Весь игромир находится во вкладке <b>«Мир»</b>. Но прежде чем туда отправиться, заработай ресурсы: отметь во вкладке <b>«День»</b> практики, которые ты выполнил в течение дня.</p>
   <p>Тут много интересного. Буду ждать твоего ответа!</p>
   <h3 id="betaGuideTitle">Вот пример первого маршрута</h3>
@@ -59,6 +59,9 @@ cat >beta-guide.css <<'GUIDE_CSS'
 #betaGuide::backdrop{background:#21162bb9}
 #betaGuide header{display:flex;align-items:center;justify-content:space-between;font-size:.73rem;font-weight:800;letter-spacing:.1em;color:#634d72}
 #betaGuide h2{margin:.05em 0 .35em;font:700 1.5rem Georgia,serif;color:#34213e}
+#betaGuide .beta-guide-welcome{display:grid;grid-template-columns:minmax(0,1fr) clamp(42px,13vw,56px);align-items:center;gap:8px;margin:.1rem 0 .4rem}
+#betaGuide .beta-guide-welcome h2{margin:0}
+#betaGuide .beta-guide-welcome img{width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
 #betaGuide h3{margin:.85em 0 .25em;font:700 1.13rem Georgia,serif;color:#34213e}
 #betaGuide p{margin:.4em 0 .65em}
 #betaGuide ol{padding-left:1.55em;margin:.75em 0}
