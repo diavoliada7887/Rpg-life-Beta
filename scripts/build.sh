@@ -35,6 +35,7 @@ guide="""<dialog id="betaGuide" aria-labelledby="betaGuideTitle">
   <div class="beta-guide-welcome"><h2>Приветствую тебя, тестировщик мира!</h2><img src="assets/rpg/buff-creatures/01-moss-hare.png" width="56" height="56" alt="" aria-hidden="true"></div>
   <p>Весь игромир находится во вкладке <b>«Мир»</b>. Но прежде чем туда отправиться, заработай ресурсы: отметь во вкладке <b>«День»</b> практики, которые ты выполнил в течение дня.</p>
   <p>Тут много интересного. Буду ждать твоего ответа!</p>
+  <p class="beta-guide-return">Подсказку можно снова открыть кнопкой <b>«Как тестировать»</b> вверху страницы.</p>
   <h3 id="betaGuideTitle">Вот пример первого маршрута</h3>
   <p>Проверь, как обычное занятие превращается в постройку на карте.</p>
   <ol>
@@ -67,6 +68,7 @@ cat >beta-guide.css <<'GUIDE_CSS'
 #betaGuide ol{padding-left:1.55em;margin:.75em 0}
 #betaGuide li{margin:.5em 0;padding-left:.2em}
 #betaGuide strong{color:#59336d}
+#betaGuide .beta-guide-return{font-size:.84rem;color:#59476a}
 #betaGuide .beta-guide-note{padding:9px 10px;background:#f0e7f2;border-radius:10px;font-size:.84rem}
 #betaGuide footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:12px}
 #betaGuide button{border:1px solid #c8b8d2;border-radius:10px;min-height:44px;padding:4px 11px;background:#f6edf9;color:#4f375f;font-weight:700}
