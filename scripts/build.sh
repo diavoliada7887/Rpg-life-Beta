@@ -9,6 +9,7 @@ if [ "$#" = 1 ]; then
 else
   curl -fsSL --retry 3 "https://codeload.github.com/diavoliada7887/RPG-Life/tar.gz/$commit" | tar -xz --strip-components=1 -C "$src"
 fi
+patch -d "$src" -p1 < patches/mobile-world.patch
 mkdir -p dist
 for f in app.js calorie-bank.js rpg-simple-bank.js index.html recovery.html sw.js theme.css screens.css screens-and-responsive.css manifest.webmanifest icon.svg icon-192.svg icon-512.svg assets game runtime; do
   cp -a "$src/$f" dist/
