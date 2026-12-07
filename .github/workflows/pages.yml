@@ -10,7 +10,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -35,6 +35,10 @@ jobs:
           done
           echo 'Pages artifact was not indexed in time.' >&2
           exit 1
+      - name: Check that this is still the newest beta
+        run: |
+          git fetch origin main --depth=1
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
       - name: Deploy GitHub Pages
         uses: actions/deploy-pages@v4
         with:
