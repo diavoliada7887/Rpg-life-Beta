@@ -13,12 +13,13 @@
  .w-building>img{width:clamp(54px,12vw,155px);max-height:none}.w-building.w-built>span{font-size:clamp(9px,1.2vw,13px)}
  .w-slot i{display:grid;place-items:center;width:34px;height:34px;font:700 20px system-ui;border:1px dashed #f3d288;border-radius:50%;background:#39351fda}
  .w-side{padding:14px;border:1px solid #876744;background:linear-gradient(#3d392b,#29291f);min-height:185px;border-radius:3px}
-@@ -68,3 +72,28 @@
+@@ -68,3 +72,29 @@
  .w-keeper-token { background:transparent; }
  .w-keeper-card { background:#302c23; color:#fff1cf; }
  .w-keeper-card .w-keeper-line p { color:#f1e4ca; }
 +
 +.w-map-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:.45rem 0 0}
++.w-visual>.w-map-tools{margin:0 0 .45rem}
 +.w-map-tools .w-zoom{margin:0;gap:6px}
 +.w-map-expand,.w-map-close,.w-map-tools button{border:1px solid #a48a56;border-radius:6px;background:#423b28;color:#fbedcf;font-weight:700;min-height:44px;padding:4px 10px}
 +.w-map-tools button[data-world-zoom]{min-width:44px}
@@ -33,7 +34,7 @@
 +.w-map-dialog .w-map-expand{display:none}
 +.w-map-dialog .w-map-tools{margin:0}
 +@media(max-width:680px){
-+  .w-visual>.w-scroll{margin-inline:-8px;max-height:68vh}
++  .w-visual>.w-scroll{margin-inline:-8px;max-height:none;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y}
 +  .w-visual .w-canvas{min-width:0}
 +  .w-visual .w-atlas{width:calc(var(--zoom,100%) * 1.28)}
 +  .w-visual .w-town{width:125%}
@@ -67,19 +68,19 @@
 +    if(!frame)return;
 +    const viewport=frame.querySelector('.w-scroll'),tools=frame.querySelector('.w-map-tools');
 +    button.onclick=()=>{
-+      const dialog=document.createElement('dialog'),place=document.createComment('map');
++      const dialog=document.createElement('dialog'),place=document.createComment('map'),toolPlace=document.createComment('map tools');
 +      const oldLeft=viewport.scrollLeft, oldTop=viewport.scrollTop;
 +      dialog.className='w-map-dialog';
 +      dialog.setAttribute('aria-label',title);
 +      dialog.innerHTML='<header><h2>'+esc(title)+'</h2><button type="button" class="w-map-close">Свернуть</button></header><p class="w-map-hint">Листай карту влево и вправо</p>';
-+      viewport.before(place);
++      viewport.before(place);tools.before(toolPlace);
 +      dialog.append(viewport,tools);
 +      frame.append(dialog);
 +      const close=dialog.querySelector('.w-map-close');
 +      close.onclick=()=>dialog.close();
 +      dialog.addEventListener('close',()=>{
 +        if(!frame.isConnected)return;
-+        place.replaceWith(viewport,tools);
++        place.replaceWith(viewport);toolPlace.replaceWith(tools);
 +        dialog.remove();
 +        viewport.scrollLeft=oldLeft;viewport.scrollTop=oldTop;
 +        button.focus({preventScroll:true});
@@ -98,7 +99,7 @@
        (section==='collection'?'<div class="w-nav"><button data-world-collection="artifacts">Артефакты</button><button data-world-collection="people">Обитатели</button></div>'+finds(w):
         section==='journal'?'<ol class="w-log">'+(log||'<li>Мир ещё не менялся.</li>')+'</ol>':section==='projects'?projectsPage(w):section==='market'?market(w):
 -       '<div class="w-layout"><div class="w-visual">'+(section==='map'?globe(w)+'<div class="w-zoom"><button data-world-zoom="-25" aria-label="Уменьшить">−</button><output>'+zoom+'%</output><button data-world-zoom="25" aria-label="Увеличить">＋</button></div>':settlement(w))+'</div><aside class="w-side">'+sidebar(w)+'</aside></div>')+'</section>';
-+       '<div class="w-layout"><div class="w-visual">'+(section==='map'?globe(w):settlement(w))+mapTools()+'</div><aside class="w-side">'+sidebar(w)+'</aside></div>')+'</section>';
++       '<div class="w-layout"><div class="w-visual">'+mapTools()+(section==='map'?globe(w):settlement(w))+'</div><aside class="w-side">'+sidebar(w)+'</aside></div>')+'</section>';
 +    bindExpandedMap(title);
      RPGHelp.screen(section==='collection'?(collection==='people'?'people':'artifacts'):section,page());
      bind();

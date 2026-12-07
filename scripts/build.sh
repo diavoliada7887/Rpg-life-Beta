@@ -29,7 +29,7 @@ s=s.replace('<head>',"""<head>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">""")
 s=s.replace('<title>RPG Life</title>','<title>RPG Life · Бета</title>')
 s=s.replace('</head>','<link rel="stylesheet" href="beta-guide.css"></head>')
-s=s.replace('<body>','<body><aside class="beta-strip"><span>Бета · без входа. Прогресс хранится в этом браузере.</span> <button type="button" data-beta-guide-open>Как тестировать</button></aside>')
+s=s.replace('<body>','<body><aside class="beta-strip"><span>Бета · без входа. Прогресс хранится в этом браузере.</span> <button type="button" data-beta-guide-open>Как тестировать</button><button type="button" data-beta-update hidden>Обновить бету</button></aside>')
 guide="""<dialog id="betaGuide" aria-labelledby="betaGuideTitle">
   <header><span>RPG LIFE · БЕТА</span><button type="button" class="beta-guide-x" data-beta-guide-close aria-label="Закрыть подсказку">×</button></header>
   <h2 id="betaGuideTitle">Первый маршрут</h2>
@@ -71,7 +71,13 @@ cat >beta-guide.js <<'GUIDE_JS'
   const dialog=document.querySelector('#betaGuide'),shell=document.querySelector('.app-shell');
   const opener=document.querySelector('[data-beta-guide-open]');
   if(!dialog||!shell||!opener)return;
-  const seen='rpg-life-pages-beta-guide-v1';
+  const update=document.querySelector('[data-beta-update]');
+  const oldWorker=navigator.serviceWorker?.controller;
+  navigator.serviceWorker?.addEventListener('controllerchange',()=>{
+    if(oldWorker&&oldWorker!==navigator.serviceWorker.controller&&update)update.hidden=false;
+  });
+  update?.addEventListener('click',()=>location.reload());
+  const seen='rpg-life-pages-beta-guide-v2';
   const whenReady=()=>!shell.hidden&&!shell.inert;
   const show=()=>{if(whenReady()&&!dialog.open)dialog.showModal();};
   opener.addEventListener('click',show);
@@ -87,14 +93,15 @@ cat >beta-guide.js <<'GUIDE_JS'
     else day?.focus();
   });
   dialog.addEventListener('close',()=>{try{localStorage.setItem(seen,'1');}catch{}});
-  try{if(localStorage.getItem(seen))return;}catch{return;}
+  try{if(localStorage.getItem(seen))return;}catch{}
   const ready=()=>{
-    if(!whenReady())return;
+    if(dialog.open){observer.disconnect();return;}
+    if(!whenReady()||document.querySelector('dialog[open]'))return;
     observer.disconnect();
-    if(!document.querySelector('dialog[open]'))show();
+    show();
   };
   const observer=new MutationObserver(ready);
-  observer.observe(shell,{attributes:true,attributeFilter:['hidden','inert']});
+  observer.observe(document.body,{subtree:true,attributes:true,childList:true,attributeFilter:['hidden','inert','open']});
   ready();
 })();
 GUIDE_JS
