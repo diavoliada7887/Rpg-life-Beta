@@ -28,13 +28,76 @@ s=re.sub(r'^.*<script src="runtime/(?:cloud-session|cloud-save|daily-backup)\.js
 s=s.replace('<head>',"""<head>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">""")
 s=s.replace('<title>RPG Life</title>','<title>RPG Life · Бета</title>')
-s=re.sub(r'(<body[^>]*>)',r'\1<aside style="padding:.45rem 1rem;text-align:center;background:#392a44;color:#fff;font:600 .85rem system-ui">Бета · без входа. Прогресс хранится в этом браузере. Для переноса создай резервную копию JSON.</aside>',s,count=1)
+s=s.replace('</head>','<link rel="stylesheet" href="beta-guide.css"></head>')
+s=s.replace('<body>','<body><aside class="beta-strip"><span>Бета · без входа. Прогресс хранится в этом браузере.</span> <button type="button" data-beta-guide-open>Как тестировать</button></aside>')
+guide="""<dialog id="betaGuide" aria-labelledby="betaGuideTitle">
+  <header><span>RPG LIFE · БЕТА</span><button type="button" class="beta-guide-x" data-beta-guide-close aria-label="Закрыть подсказку">×</button></header>
+  <h2 id="betaGuideTitle">Первый маршрут</h2>
+  <p>Проверь, как обычное занятие превращается в постройку на карте.</p>
+  <ol>
+    <li><b>День → Обучение → Развитие навыка.</b> Отметь выполнение. За первую запись по стандартным настройкам получишь <strong>20 золота и 8 мнемокристаллов</strong>.</li>
+    <li><b>Мир → Обсерватория Знания → Библиотека.</b> Нажми «Построить» и подтверди стройку. Проверь, что здание появилось, а золото и кристаллы списались.</li>
+    <li><b>Проверь карту на телефоне.</b> Нажми «На весь экран», пролистай карту в обе стороны и открой Дом.</li>
+  </ol>
+  <p class="beta-guide-note">Другие практики дают материалы своих Домов: например, тренировка даёт живокамень, а готовка — древесину. Если что-то неудобно, запиши, что нажал и что увидел.</p>
+  <footer><button type="button" data-beta-guide-close>Позже</button><button type="button" class="beta-guide-start" data-beta-guide-day>Перейти в «День»</button></footer>
+</dialog><script src="beta-guide.js" defer></script>"""
+s=s.replace('</body>',guide+'</body>')
 p.write_text(s)
 for f in ['cloud-session','cloud-save','daily-backup']:(Path('runtime')/(f+'.js')).unlink(missing_ok=True)
 p=Path('manifest.webmanifest');m=json.loads(p.read_text());m.update(id='./',start_url='./',scope='./',name='RPG Life · Бета',short_name='RPG Life Бета')
 for icon in m['icons']:icon['src']=icon['src'].removeprefix('/RPG-Life/')
 p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
 PY
+cat >beta-guide.css <<'GUIDE_CSS'
+.beta-strip{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;padding:4px 12px;background:#392a44;color:#fff;text-align:center;font:600 .8rem/1.35 system-ui}
+.beta-strip button{border:0;background:transparent;color:#ffe4ae;text-decoration:underline;text-underline-offset:.2em;padding:8px;min-height:44px;font-weight:700}
+#betaGuide{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 26px);padding:clamp(14px,4vw,25px);overflow:auto;border:1px solid #7d693f;border-radius:20px;background:#fff9ef;color:#30223b;box-shadow:0 12px 50px #16121b80;font:400 .94rem/1.4 system-ui}
+#betaGuide::backdrop{background:#21162bb9}
+#betaGuide header{display:flex;align-items:center;justify-content:space-between;font-size:.73rem;font-weight:800;letter-spacing:.1em;color:#634d72}
+#betaGuide h2{margin:.05em 0 .35em;font:700 1.65rem Georgia,serif;color:#34213e}
+#betaGuide p{margin:.4em 0 .65em}
+#betaGuide ol{padding-left:1.55em;margin:.75em 0}
+#betaGuide li{margin:.5em 0;padding-left:.2em}
+#betaGuide strong{color:#59336d}
+#betaGuide .beta-guide-note{padding:9px 10px;background:#f0e7f2;border-radius:10px;font-size:.84rem}
+#betaGuide footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:12px}
+#betaGuide button{border:1px solid #c8b8d2;border-radius:10px;min-height:44px;padding:4px 11px;background:#f6edf9;color:#4f375f;font-weight:700}
+#betaGuide button.beta-guide-x{min-width:44px;font-size:1.3rem}
+#betaGuide button.beta-guide-start{background:#684982;color:#fff;border-color:#684982}
+GUIDE_CSS
+cat >beta-guide.js <<'GUIDE_JS'
+(() => {
+  const dialog=document.querySelector('#betaGuide'),shell=document.querySelector('.app-shell');
+  const opener=document.querySelector('[data-beta-guide-open]');
+  if(!dialog||!shell||!opener)return;
+  const seen='rpg-life-pages-beta-guide-v1';
+  const whenReady=()=>!shell.hidden&&!shell.inert;
+  const show=()=>{if(whenReady()&&!dialog.open)dialog.showModal();};
+  opener.addEventListener('click',show);
+  dialog.querySelectorAll('[data-beta-guide-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
+  dialog.querySelector('[data-beta-guide-day]').addEventListener('click',()=>{
+    dialog.close();
+    const day=shell.querySelector('.top-tabs [data-nav=today]');
+    day?.click();
+    const practice=shell.querySelector('[data-practice=skill]');
+    const group=practice?.closest('details');
+    if(group)group.open=true;
+    if(practice){practice.scrollIntoView({block:'center'});practice.focus({preventScroll:true});}
+    else day?.focus();
+  });
+  dialog.addEventListener('close',()=>{try{localStorage.setItem(seen,'1');}catch{}});
+  try{if(localStorage.getItem(seen))return;}catch{return;}
+  const ready=()=>{
+    if(!whenReady())return;
+    observer.disconnect();
+    if(!document.querySelector('dialog[open]'))show();
+  };
+  const observer=new MutationObserver(ready);
+  observer.observe(shell,{attributes:true,attributeFilter:['hidden','inert']});
+  ready();
+})();
+GUIDE_JS
 mkdir -p scripts
 cp "$src/scripts/refresh-shell.cjs" scripts/
 node scripts/refresh-shell.cjs
