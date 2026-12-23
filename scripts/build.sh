@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-commit=e6f7104c7b4cc860b436ce57dd025078c415da0f
+commit=e1d5315d73dfdcbeec25f751165b09742dcc6b57
 src="$(mktemp -d)"
 trap 'rm -rf "$src"' EXIT
 if [ "$#" = 1 ]; then
